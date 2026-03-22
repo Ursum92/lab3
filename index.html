@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Index</title>
+    <script src="cookies.js"></script>
+    <script src="storage.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body.light { background: #f5f5f5; color: #222; }
+        body.dark { background: #222; color: #eee; }
+        table, td, th { border: 1px solid #555; border-collapse: collapse; padding: 6px; }
+    </style>
+</head>
+<body>
+<script>
+    // Tema
+    const theme = CookieManager.get("theme") || "light";
+    document.body.classList.add(theme);
+
+    // Username
+    const username = CookieManager.get("username") || "Vizitator";
+
+    // Vizite
+    let visits = parseInt(CookieManager.get("visits") || "0");
+    visits++;
+    CookieManager.set("visits", visits, 365);
+
+    // Ștergere totală
+    function clearAll() {
+        CookieManager.deleteAll();
+        StorageManager.clearLocal();
+        StorageManager.clearSession();
+        location.reload();
+    }
+
+    function renderCookies() {
+        const cookies = CookieManager.getAll();
+        let html = "";
+        for (const key in cookies) {
+            html += `<tr><td>${key}</td><td>${cookies[key]}</td></tr>`;
+        }
+        return html;
+    }
+
+    function renderLocal() {
+        const data = StorageManager.getAllLocal();
+        let html = "";
+        for (const key in data) {
+            html += `<tr><td>${key}</td><td>${JSON.stringify(data[key])}</td></tr>`;
+        }
+        return html;
+    }
+
+    function renderSession() {
+        const data = StorageManager.getAllSession();
+        let html = "";
+        for (const key in data) {
+            html += `<tr><td>${key}</td><td>${JSON.stringify(data[key])}</td></tr>`;
+        }
+        return html;
+    }
+</script>
+
+<h1>Bun venit, <span id="user"></span>!</h1>
+<p>Număr vizite: <strong id="visits"></strong></p>
+
+<nav>
+    <a href="preferences.html">Setări Preferințe</a> |
+    <a href="cookies-info.html">Vizualizare Cookies</a> |
+    <a href="login.html">Autentificare</a>
+</nav>
+
+<h2>Cookie-uri active</h2>
+<table>
+    <tr><th>Nume</th><th>Valoare</th></tr>
+    <tbody id="cookies-table"></tbody>
+</table>
+
+<h2>localStorage</h2>
+<table>
+    <tr><th>Cheie</th><th>Valoare</th></tr>
+    <tbody id="local-table"></tbody>
+</table>
+
+<h2>sessionStorage</h2>
+<table>
+    <tr><th>Cheie</th><th>Valoare</th></tr>
+    <tbody id="session-table"></tbody>
+</table>
+
+<button onclick="clearAll()">Șterge Tot</button>
+
+<script>
+    document.getElementById("user").textContent = username;
+    document.getElementById("visits").textContent = visits;
+
+    document.getElementById("cookies-table").innerHTML = renderCookies();
+    document.getElementById("local-table").innerHTML = renderLocal();
+    document.getElementById("session-table").innerHTML = renderSession();
+</script>
+
+</body>
+</html>

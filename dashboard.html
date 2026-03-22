@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+    <script src="storage.js"></script>
+</head>
+<body>
+<h1>Dashboard</h1>
+
+<div id="info"></div>
+<p>Durata sesiunii: <span id="duration">0</span> secunde</p>
+
+<h2>SessionStorage brut</h2>
+<pre id="raw"></pre>
+
+<p>
+    <a href="cart.html">Mergi la Coș</a> |
+    <a href="dashboard.html" target="_blank">Deschide Dashboard în tab nou</a>
+</p>
+
+<button id="logout">Deconectare</button>
+
+<script>
+    const sessionData = StorageManager.getSession("session");
+
+    if (!sessionData) {
+        window.location.href = "login.html";
+    }
+
+    document.getElementById("raw").textContent = JSON.stringify(StorageManager.getAllSession(), null, 2);
+
+    const infoDiv = document.getElementById("info");
+    const loginTime = sessionData.loginTime;
+
+    infoDiv.innerHTML = `
+        <p><strong>ID Sesiune:</strong> ${sessionData.sessionId}</p>
+        <p><strong>Username:</strong> ${sessionData.username}</p>
+        <p><strong>Email:</strong> ${sessionData.email}</p>
+        <p><strong>Ora autentificării:</strong> ${new Date(loginTime).toLocaleString()}</p>
+    `;
+
+    function updateDuration() {
+        const now = Date.now();
+        const seconds = Math.floor((now - loginTime) / 1000);
+        document.getElementById("duration").textContent = seconds;
+    }
+
+    updateDuration();
+    setInterval(updateDuration, 1000);
+
+    document.getElementById("logout").addEventListener("click", function() {
+        StorageManager.clearSession();
+        window.location.href = "login.html";
+    });
+</script>
+</body>
+</html>

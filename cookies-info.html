@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Cookies Info</title>
+    <script src="cookies.js"></script>
+    <script src="storage.js"></script>
+    <style>
+        table, td, th { border: 1px solid #555; border-collapse: collapse; padding: 6px; }
+        body.light { background: #f5f5f5; color: #222; }
+        body.dark { background: #222; color: #eee; }
+    </style>
+</head>
+<body>
+<script>
+    const theme = CookieManager.get("theme") || "light";
+    document.body.classList.add(theme);
+
+    function deleteCookie(name) {
+        CookieManager.delete(name);
+        location.reload();
+    }
+
+    function deleteLocal(key) {
+        StorageManager.removeLocal(key);
+        location.reload();
+    }
+
+    function deleteSession(key) {
+        StorageManager.removeSession(key);
+        location.reload();
+    }
+</script>
+
+<h1>Informații Cookies & Storage</h1>
+
+<h2>Cookies brute</h2>
+<pre id="raw"></pre>
+
+<h2>Cookies</h2>
+<table>
+    <tr><th>Nume</th><th>Valoare</th><th>Lungime</th><th>Acțiune</th></tr>
+    <tbody id="cookies-table"></tbody>
+</table>
+
+<h2>localStorage</h2>
+<pre id="local-json"></pre>
+<table>
+    <tr><th>Cheie</th><th>Valoare</th><th>Dimensiune</th><th>Acțiune</th></tr>
+    <tbody id="local-table"></tbody>
+</table>
+
+<h2>sessionStorage</h2>
+<pre id="session-json"></pre>
+<table>
+    <tr><th>Cheie</th><th>Valoare</th><th>Dimensiune</th><th>Acțiune</th></tr>
+    <tbody id="session-table"></tbody>
+</table>
+
+<h2>Comparativ</h2>
+<table>
+    <tr><th></th><th>Cookies</th><th>localStorage</th><th>sessionStorage</th></tr>
+    <tr><td>Capacitate</td><td>~4KB</td><td>5–10MB</td><td>5–10MB</td></tr>
+    <tr><td>Expirare</td><td>Setată manual</td><td>Nicio expirare</td><td>Până la închiderea tabului</td></tr>
+    <tr><td>Trimis la server?</td><td>Da</td><td>Nu</td><td>Nu</td></tr>
+    <tr><td>Accesibil din</td><td>Client + Server</td><td>Doar Client</td><td>Doar Client</td></tr>
+</table>
+
+<script>
+    document.getElementById("raw").textContent = document.cookie;
+
+    // Cookies
+    const cookies = CookieManager.getAll();
+    let chtml = "";
+    for (const key in cookies) {
+        chtml += `<tr>
+            <td>${key}</td>
+            <td>${cookies[key]}</td>
+            <td>${cookies[key].length}</td>
+            <td><button onclick="deleteCookie('${key}')">Șterge</button></td>
+        </tr>`;
+    }
+    document.getElementById("cookies-table").innerHTML = chtml;
+
+    // localStorage
+    const local = StorageManager.getAllLocal();
+    document.getElementById("local-json").textContent = JSON.stringify(local, null, 2);
+
+    let lhtml = "";
+    for (const key in local) {
+        const val = JSON.stringify(local[key]);
+        lhtml += `<tr>
+            <td>${key}</td>
+            <td>${val}</td>
+            <td>${val.length}</td>
+            <td><button onclick="deleteLocal('${key}')">Șterge</button></td>
+        </tr>`;
+    }
+    document.getElementById("local-table").innerHTML = lhtml;
+
+    // sessionStorage
+    const session = StorageManager.getAllSession();
+    document.getElementById("session-json").textContent = JSON.stringify(session, null, 2);
+
+    let shtml = "";
+    for (const key in session) {
+        const val = JSON.stringify(session[key]);
+        shtml += `<tr>
+            <td>${key}</td>
+            <td>${val}</td>
+            <td>${val.length}</td>
+            <td><button onclick="deleteSession('${key}')">Șterge</button></td>
+        </tr>`;
+    }
+    document.getElementById("session-table").innerHTML = shtml;
+</script>
+
+</body>
+</html>

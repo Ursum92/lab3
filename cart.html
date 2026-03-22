@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Coș de cumpărături</title>
+    <script src="storage.js"></script>
+</head>
+<body>
+<h1>Coș de cumpărături</h1>
+
+<p><a href="dashboard.html">Înapoi la Dashboard</a></p>
+
+<div id="userInfo"></div>
+
+<h2>Adaugă produs</h2>
+<form id="cartForm">
+    <label>Produs:</label><br>
+    <select id="product">
+        <option value="laptop">Laptop</option>
+        <option value="telefon">Telefon</option>
+        <option value="tableta">Tabletă</option>
+        <option value="casti">Căști</option>
+    </select><br><br>
+
+    <label>Cantitate (1-10):</label><br>
+    <input type="number" id="quantity" min="1" max="10" value="1"><br><br>
+
+    <button type="submit">Adaugă în Coș</button>
+</form>
+
+<h2>Coș</h2>
+<table border="1" cellpadding="5">
+    <thead>
+        <tr>
+            <th>Produs</th>
+            <th>Cantitate</th>
+            <th>Preț</th>
+            <th>Acțiune</th>
+        </tr>
+    </thead>
+    <tbody id="cartTable"></tbody>
+</table>
+
+<p><strong>TOTAL:</strong> <span id="total">0</span> RON</p>
+
+<button id="clearCart">Golește Coșul</button>
+
+<script>
+    const sessionData = StorageManager.getSession("session");
+    if (!sessionData) {
+        window.location.href = "login.html";
+    }
+
+    document.getElementById("userInfo").innerHTML =
+        `<p>Autentificat ca: <strong>${sessionData.username}</strong> (${sessionData.email})</p>`;
+
+    const products = {
+        laptop: { name: 'Laptop', price: 2500 },
+        telefon: { name: 'Telefon', price: 1200 },
+        tableta: { name: 'Tabletă', price: 800 },
+        casti: { name: 'Căști', price: 150 }
+    };
+
+    function getCart() {
+        return StorageManager.getSession("cart") || {};
+    }
+
+    function saveCart(cart) {
+        StorageManager.setSession("cart", cart);
+    }
+
+    function renderCart() {
+        const cart = getCart();
+        const tbody = document.getElementById("cartTable");
+        tbody.innerHTML = "";
+        let total = 0;
+
+        for (const key in cart) {
+            const qty = cart[key];
+            const prod = products[key];
+            if (!prod) continue;
+            const price = prod.price * qty;
+            total += price;
+
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${prod.name}</td>
+                <td>${qty}</td>
+                <td>${price} RON</td>
+                <td><button data-key="${key}" class="deleteBtn">Șterge</button></td>
+            `;
+            tbody.appendChild(tr);
+        }
+
+        document.getElementById("total").textContent = total;
+
+        document.querySelectorAll(".deleteBtn").forEach(btn => {
+            btn.addEventListener("click", function() {
+                const key = this.getAttribute("data-key");
+                const cart = getCart();
+                delete cart[key];
+                saveCart(cart);
+                renderCart();
+            });
+        });
+    }
+
+    document.getElementById("cartForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+        const productKey = document.getElementById("product").value;
+        const qty = parseInt(document.getElementById("quantity").value, 10);
+
+        if (isNaN(qty) || qty < 1 || qty > 10) return;
+
+        const cart = getCart();
+        cart[productKey] = (cart[productKey] || 0) + qty;
+        saveCart(cart);
+        renderCart();
+    });
+
+    document.getElementById("clearCart").addEventListener("click", function() {
+        StorageManager.removeSession("cart");
+        renderCart();
+    });
+
+    renderCart();
+</script>
+</body>
+</html>

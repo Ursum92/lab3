@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <script src="storage.js"></script>
+</head>
+<body>
+<h1>Autentificare</h1>
+
+<form id="loginForm">
+    <label>Username:</label><br>
+    <input type="text" id="username"><br><br>
+
+    <label>Parolă:</label><br>
+    <input type="password" id="password"><br><br>
+
+    <label>
+        <input type="checkbox" id="remember"> Ține-mă minte
+    </label><br><br>
+
+    <button type="submit">Login</button>
+</form>
+
+<p id="msg" style="color:red;"></p>
+
+<p>Nu ai cont? <a href="register.html">Înregistrează-te</a></p>
+
+<script>
+    const USERS_KEY = "users";
+
+    function initDefaultUsers() {
+        let users = StorageManager.getLocal(USERS_KEY);
+        if (!users || !Array.isArray(users) || users.length === 0) {
+            const defaultUsers = [
+                { id: 1, username: 'admin', password: 'password', email: 'admin@example.com' },
+                { id: 2, username: 'student', password: 'student123', email: 'student@example.com' }
+            ];
+            StorageManager.setLocal(USERS_KEY, defaultUsers);
+        }
+    }
+
+    initDefaultUsers();
+
+    const remembered = StorageManager.getLocal("rememberedUsername");
+    if (remembered) {
+        document.getElementById("username").value = remembered;
+        document.getElementById("remember").checked = true;
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+        const username = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value;
+        const remember = document.getElementById("remember").checked;
+        const msg = document.getElementById("msg");
+
+        const users = StorageManager.getLocal(USERS_KEY) || [];
+        const user = users.find(u => u.username === username && u.password === password);
+
+        if (!user) {
+            msg.textContent = "Username sau parolă incorecte.";
+            return;
+        }
+
+        if (remember) {
+            StorageManager.setLocal("rememberedUsername", username);
+        } else {
+            StorageManager.removeLocal("rememberedUsername");
+        }
+
+        const sessionId = Math.random().toString(36).substring(2) + Date.now().toString(36);
+        const loginTime = Date.now();
+
+        const sessionData = {
+            userId: user.id,
+            username: user.username,
+            email: user.email,
+            loginTime: loginTime,
+            sessionId: sessionId
+        };
+
+        StorageManager.setSession("session", sessionData);
+
+        window.location.href = "dashboard.html";
+    });
+</script>
+</body>
+</html>
